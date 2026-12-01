@@ -188,6 +188,7 @@
 
 % A) Bloque de Código Oscuro (Estilo terminal / header del CSS)
 % Uso: \begin{codigoOscuro}[language=Python]{Título del archivo.py}
+% A) Bloque de Código Oscuro
 \newtcblisting{codigoOscuro}[2][]{
   breakable,
   listing only,
@@ -205,9 +206,8 @@
   colbacktitle=carbonSuave,
   coltitle=ambarClaro,
   fonttitle=\ttfamily\bfseries\small,
-  title=#2,
+  title={\detokenize{#2}},
   listing options={
-    style=tcblatex,
     keywordstyle=\color{ambarClaro}\bfseries,
     commentstyle=\color{verdeCodigo}\itshape,
     stringstyle=\color{beigeArena},
@@ -218,8 +218,7 @@
   }
 }
 
-% B) Bloque de Código Claro (Estilo limpio para impresión / reportes)
-% Uso: \begin{codigoClaro}[language=C++]{main.cpp}
+% B) Bloque de Código Claro
 \newtcblisting{codigoClaro}[2][]{
   breakable,
   listing only,
@@ -237,9 +236,8 @@
   colbacktitle=beigeClaro,
   coltitle=carbon,
   fonttitle=\ttfamily\bfseries\small,
-  title=#2,
+  title={\detokenize{#2}},
   listing options={
-    style=tcblatex,
     keywordstyle=\color{bronce}\bfseries,
     commentstyle=\color{verdeCodigo}\itshape,
     stringstyle=\color{carbonSuave},
@@ -249,6 +247,7 @@
     #1
   }
 }
+
 
 
 % =========================================================================
@@ -318,6 +317,124 @@
 }{%
   \popQED\endtrivlist\@endpefalse
 }
-\renewcommand{\qedsymbol}{\textcolor{ambar}{$\blacksquare$}}
 
+\renewcommand{\qedsymbol}{\textcolor{ambar}{\ensuremath{\blacksquare}}}
+
+% =========================================================================
+% 15. LISTAS ESTILIZADAS (enumitem)
+% =========================================================================
+\RequirePackage{enumitem}
+
+% Viñetas personalizadas con colores de la paleta Yolo
+\setlist[itemize,1]{label=\textcolor{ambar}{\small$\blacksquare$}, leftmargin=1.5em, itemsep=0.3em}
+\setlist[itemize,2]{label=\textcolor{bronce}{\small$\blacktriangleright$}, leftmargin=1.5em, itemsep=0.2em}
+\setlist[itemize,3]{label=\textcolor{grafito}{\textbullet}, leftmargin=1.5em}
+
+% Listas numeradas con números en negrita y color ámbar/bronce
+\setlist[enumerate,1]{label=\textcolor{bronce}{\bfseries\arabic*.}, leftmargin=1.8em, itemsep=0.3em}
+\setlist[enumerate,2]{label=\textcolor{ambar}{\bfseries\alph*)}, leftmargin=1.8em, itemsep=0.2em}
+
+% =========================================================================
+% 16. CAJAS PARA FÓRMULAS CLAVE
+% =========================================================================
+\tcbuselibrary{theorems}
+
+% Uso: \begin{formulaClave}[Título opcional] ... \end{formulaClave}
+\newtcolorbox{formulaClave}[1][Fórmula Clave]{
+  breakable,
+  colback=marfil,
+  coltext=carbon,
+  colframe=ambar,
+  colbacktitle=beigeClaro,
+  coltitle=bronce,
+  boxrule=0.8pt,
+  leftrule=4pt,
+  arc=0pt,
+  outer arc=0pt,
+  left=12pt,
+  right=12pt,
+  top=8pt,
+  bottom=8pt,
+  fonttitle=\sffamily\bfseries\small,
+  title={#1}
+}
+
+% =========================================================================
+% 17. PORTADA PERSONALIZADA ESTILO YOLO
+% =========================================================================
+% Comandos extra para metadatos académicos
+\newcommand{\@institucion}{}
+\newcommand{\institucion}[1]{\renewcommand{\@institucion}{#1}}
+
+\newcommand{\@materia}{}
+\newcommand{\materia}[1]{\renewcommand{\@materia}{#1}}
+
+\newcommand{\@periodo}{}
+\newcommand{\periodo}[1]{\renewcommand{\@periodo}{#1}}
+
+\renewcommand{\maketitle}{%
+  \begin{titlepage}
+    \thispagestyle{empty}
+    % Franja superior oscura con acento ámbar
+    \begin{tcolorbox}[
+      colback=carbon,
+      coltext=blanco,
+      boxrule=0pt,
+      bottomrule=6pt,
+      colframe=ambar,
+      arc=0pt,
+      outer arc=0pt,
+      left=20pt,
+      right=20pt,
+      top=25pt,
+      bottom=25pt,
+      width=\textwidth
+    ]
+      {\sffamily\small\bfseries\color{ambarClaro}\MakeUppercase{\@institucion}}\par
+      \vspace{0.4cm}
+      {\sffamily\bfseries\Huge\color{blanco}\@title}\par
+      \ifx\@subtitle\@empty\else
+        \vspace{0.3cm}
+        {\sffamily\Large\color{beigeArena}\@subtitle}\par
+      \fi
+    \end{tcolorbox}
+
+    \vspace{1.2cm}
+
+    % Bloque de información académica
+    \begin{tcolorbox}[
+      colback=beigeClaro,
+      coltext=grafito,
+      boxrule=0pt,
+      leftrule=4pt,
+      colframe=bronce,
+      arc=0pt,
+      outer arc=0pt,
+      left=15pt,
+      right=15pt,
+      top=15pt,
+      bottom=15pt,
+      width=\textwidth
+    ]
+      \sffamily
+      \ifx\@materia\@empty\else
+        {\small\bfseries\color{bronce}MATERIA / PROYECTO}\par
+        {\large\bfseries\color{carbon}\@materia}\par\vspace{0.6cm}
+      \fi
+      {\small\bfseries\color{bronce}AUTOR(ES)}\par
+      {\large\color{carbon}\@author}\par\vspace{0.6cm}
+      \ifx\@periodo\@empty\else
+        {\small\bfseries\color{bronce}PERIODO}\par
+        {\normalsize\color{grafito}\@periodo}\par
+      \fi
+    \end{tcolorbox}
+
+    \vfill
+
+    % Pie de portada
+    \noindent\textcolor{beigeArena}{\rule{\textwidth}{1.5pt}}\par
+    \vspace{0.2cm}
+    {\sffamily\small\color{grafito}Documento compuesto tipográficamente con \textbf{\LaTeX} \hfill \textcolor{bronce}{\bfseries\@date}}
+  \end{titlepage}
+}
 
