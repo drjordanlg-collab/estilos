@@ -1,0 +1,47 @@
+\documentclass{apuntes-yolo}
+
+% Metadatos de la portada
+\institucion{Facultad de Ciencias / Ingeniería}
+\materia{Propuesta de Estandarización Documental}
+\title{Apuntes y Reportes Técnicos en \LaTeX}
+\subtitle{Plantilla institucional basada en la clase \texttt{apuntes-yolo}}
+\author{Tu Nombre y Equipo}
+\periodo{Otoño 2026}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\chapter{Ventajas de \LaTeX{} como Estándar}
+
+\section{Listas jerárquicas limpias}
+El paquete \texttt{enumitem} integrado permite estructurar ideas con viñetas alineadas a la paleta institucional:
+
+\begin{itemize}
+  \item \textbf{Consistencia visual:} Todos los documentos mantienen márgenes, fuentes y colores idénticos sin ajustes manuales.
+  \item \textbf{Control de versiones:} Al ser texto plano, funciona nativamente con Git.
+  \begin{itemize}
+    \item Facilita el trabajo colaborativo entre docentes y estudiantes.
+    \item Evita archivos corruptos o desconfigurados entre distintas versiones de ofimática.
+  \end{itemize}
+\end{itemize}
+
+Pasos para adoptar la plantilla:
+\begin{enumerate}
+  \item Descargar el archivo \texttt{apuntes-yolo.cls}.
+  \item Definir los metadatos de la materia en el preámbulo.
+  \item Redactar el contenido enfocándose únicamente en la estructura.
+\end{enumerate}
+
+\section{Fórmulas destacadas}
+Para resaltar ecuaciones críticas de estudio o formularios rápidos:
+
+\begin{formulaClave}[Ecuación de Euler-Lagrange]
+  \[
+    \frac{\partial \mathcal{L}}{\partial q_i} - \frac{d}{dt}\left(\frac{\partial \mathcal{L}}{\partial \dot{q}_i}\right) = 0
+  \]
+\end{formulaClave}
+
+\end{document}
