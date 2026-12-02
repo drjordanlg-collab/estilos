@@ -2,7 +2,7 @@
 \ProvidesClass{apuntes-yolo}[2026/12/01 Clase personalizada basada en CSS Yolo (pdfLaTeX)]
 
 % 1. Clase base: scrbook (KOMA-Script)
-\LoadClass[11pt, twoside=false, open=any, chapterprefix=false]{scrbook}
+\LoadClass[12pt, twoside=false, open=any, chapterprefix=false]{scrbook}
 
 % 2. Codificación e idioma (Estándar para pdfLaTeX)
 \RequirePackage[utf8]{inputenc}
@@ -83,7 +83,7 @@
 % 8. Estilo de Secciones (Equivalente a h2: Fondo beige-claro, texto carbón, borde izquierdo ámbar)
 \renewcommand{\sectionformat}{\thesection\enskip}
 \renewcommand{\sectionlinesformat}[4]{%
-  \ifdefstring{#1}{section}{%
+  \Ifstr{#1}{section}{%
     \begin{tcolorbox}[
       colback=beigeClaro,
       coltext=carbon,
@@ -101,11 +101,10 @@
       {\sffamily\bfseries\Large #3#4}
     \end{tcolorbox}%
   }{%
-    % Subsecciones (h3) sin caja de fondo, solo tipografía
+    % Subsecciones (h3) y menores sin caja de fondo, solo tipografía
     {\sffamily\bfseries\large\color{carbon}#3#4}%
   }%
 }
-
 
 % 9. Encabezados y Pies de Página
 \clearpairofpagestyles
@@ -255,10 +254,11 @@
 % =========================================================================
 \RequirePackage{amsmath, amssymb, amsthm}
 
-% A) Teorema (Caja con encabezado Carbón y acento Ámbar)
+% A) Teorema (Caja con encabezado Carbón, marco fino Carbón y acento Ámbar)
 % Uso: \begin{teorema}{Nombre del Teorema}{etiqueta} ... \end{teorema}
 % Se referencia con \ref{th:etiqueta}
 \newtcbtheorem[number within=chapter]{teorema}{Teorema}{
+  enhanced,
   breakable,
   colback=marfil,
   coltext=grafito,
@@ -266,8 +266,7 @@
   colbacktitle=carbon,
   coltitle=blanco,
   boxrule=0.8pt,
-  leftrule=4pt,
-  colframe=ambar,
+  borderline west={4pt}{0pt}{ambar},
   arc=0pt,
   outer arc=0pt,
   fonttitle=\sffamily\bfseries,
@@ -319,6 +318,7 @@
 }
 
 \renewcommand{\qedsymbol}{\textcolor{ambar}{\ensuremath{\blacksquare}}}
+
 
 % =========================================================================
 % 15. LISTAS ESTILIZADAS (enumitem)
@@ -437,4 +437,3 @@
     {\sffamily\small\color{grafito}Documento compuesto tipográficamente con \textbf{\LaTeX} \hfill \textcolor{bronce}{\bfseries\@date}}
   \end{titlepage}
 }
-
