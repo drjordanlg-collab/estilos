@@ -1,0 +1,203 @@
+<!--
+  Visor de Presentaciones PDF (Estilo Diapositivas)
+  Autor: [Tu Nombre o Usuario de GitHub]
+  Co-creado con: Gemini (Google AI)
+  Descripción: Visor web ligero basado en PDF.js con soporte táctil y controles básicos para presentaciones educativas.
+  Licencia: MIT
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Visor de Presentación</title>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      background-color: #1a1a1a;
+      color: white;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      touch-action: pan-y; /* Evita gestos raros del navegador al deslizar */
+    }
+    #visor-container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+      overflow: hidden;
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 100%;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+      background: white;
+    }
+    #controles {
+      background: #2c2c2c;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    button:hover { background: #357abd; }
+    span { font-size: 14px; }
+
+    /* Ajuste para celulares en vertical */
+    @media (max-width: 480px) {
+      button { padding: 8px 10px; font-size: 13px; }
+      #controles { gap: 8px; }
+    }
+
+    @media print {
+      body { display: none !important; }
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+
+  <div id="visor-container">
+    <canvas id="pdf-render"></canvas>
+  </div>
+
+  <div id="controles">
+    <button id="prev">◀ Ant</button>
+    <span><strong id="page-num">1</strong> / <strong id="page-count">?</strong></span>
+    <button id="next">Sig ▶</button>
+    <button id="fullscreen">⛶ Pantalla Completa</button>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const url = urlParams.get('pdf');
+
+    if (!url) {
+      alert("Falta el parámetro ?pdf= en la URL");
+    }
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+
+    let pdfDoc = null,
+        pageNum = 1,
+        pageIsRendering = false,
+        pageNumIsPending = null;
+
+    const scale = 2.0;
+    const canvas = document.getElementById('pdf-render');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('visor-container');
+
+    const renderPage = num => {
+      pageIsRendering = true;
+      pdfDoc.getPage(num).then(page => {
+        const viewport = page.getViewport({ scale });
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        const renderCtx = { canvasContext: ctx, viewport };
+        page.render(renderCtx).promise.then(() => {
+          pageIsRendering = false;
+          if (pageNumIsPending !== null) {
+            renderPage(pageNumIsPending);
+            pageNumIsPending = null;
+          }
+        });
+        document.getElementById('page-num').textContent = num;
+      });
+    };
+
+    const queueRenderPage = num => {
+      if (pageIsRendering) pageNumIsPending = num;
+      else renderPage(num);
+    };
+
+    const showPrevPage = () => {
+      if (pageNum <= 1) return;
+      pageNum--;
+      queueRenderPage(pageNum);
+    };
+
+    const showNextPage = () => {
+      if (!pdfDoc || pageNum >= pdfDoc.numPages) return;
+      pageNum++;
+      queueRenderPage(pageNum);
+    };
+
+    pdfjsLib.getDocument(url).promise.then(pdfDoc_ => {
+      pdfDoc = pdfDoc_;
+      document.getElementById('page-count').textContent = pdfDoc.numPages;
+      renderPage(pageNum);
+    }).catch(err => {
+      alert("Error al cargar el PDF. Verifica que el enlace sea público y directo (Raw).");
+      console.error(err);
+    });
+
+    // Controles de botones
+    document.getElementById('prev').addEventListener('click', showPrevPage);
+    document.getElementById('next').addEventListener('click', showNextPage);
+    
+    document.getElementById('fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+          alert("Tu navegador bloqueó la pantalla completa.");
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    // Controles de teclado
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') showNextPage();
+      if (e.key === 'ArrowLeft') showPrevPage();
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 's' || e.key === 'u')) {
+        e.preventDefault();
+      }
+    });
+
+    // --- SOPORTE TÁCTIL (SWIPE) ---
+    let touchStartX = 0;
+    let touchEndX = 0;
+    const minSwipeDistance = 50; // Píxeles mínimos para considerarlo deslizamiento
+
+    container.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    container.addEventListener('touchend', e => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    }, { passive: true });
+
+    function handleSwipe() {
+      const distance = touchEndX - touchStartX;
+      if (Math.abs(distance) < minSwipeDistance) return; // Ignora toques accidentales
+
+      if (distance < 0) {
+        // Deslizó hacia la izquierda -> Siguiente diapositiva
+        showNextPage();
+      } else {
+        // Deslizó hacia la derecha -> Diapositiva anterior
+        showPrevPage();
+      }
+    }
+  </script>
+</body>
+</html>
